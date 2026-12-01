@@ -16,6 +16,13 @@
 > Cloudflare Workers 等の他環境への対応は今後のアップデートで予定しています。
 <br>
 
+### 動作確認済メール配信サービス
+* Mailtrap：https://www.mailjet.com
+* Resend：https://resend.com
+* Brevo：https://www.brevo.com
+* Mailgun：https://www.mailgun.com
+* Mailjet：https://www.mailjet.com
+
 ---
 
 ## 主な特徴
