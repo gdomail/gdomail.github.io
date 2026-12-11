@@ -126,10 +126,12 @@ Gmail 画面から「独自ドメイン送信」を実行した際に送信さ�
 | `attachments` | `object[]` | 添付ファイル情報の配列（ファイル名 `name`、MIMEタイプ `type`、Base64文字列 `base64`） |
 
 #### レスポンス JSON（成功時）
+- "savedToSent": true（または false）
+
 ```json
 {
   "success": true,
-  "savedToSent": true（または false）
+  "savedToSent": true
 }
 ```
 
