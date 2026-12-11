@@ -42,7 +42,7 @@ GdoMail を利用するには、メール配信サービスの準備と、中継
 <br>
 <mark>※ 他の方法でシステムを独自に構築することも可能です。</mark>
 
-* メール配信サービスは、 Mailtrap
+* メール配信サービスは、 Resend
 * バックエンドサービスは、Google Apps Script（GAS）
 
 ### ステップ 1：Resend の準備
@@ -76,7 +76,7 @@ APIトークンやパスワードをコード内に直接書かず安全に管�
 | プロパティ名 | 必須/任意 | 設定する値（例） | 説明 |
 | :--- | :--- | :--- | :--- |
 | `AUTH_TOKEN` | **必須** | `my-secret-password-123` | Chrome拡張機能側と一致させる任意の認証パスワード |
-| `API_URL` | 任意・未設定時は https://api.resend.com/emails | `https://send.api.mailtrap.io/api/send` |  |
+| `API_URL` | 任意 | ・未設定時は `https://api.resend.com/emails` |  |
 | `API_KEY` | **必須** | `a1b2c3d4e5f6...` | Mailtrap で発行した API Token |
 | `SENDERS` | **必須・先頭1件のみ有効** | `[{"email":"info@example.com","name":"表示名"}]` | 拡張機能側へ自動取得させる差出人リスト（JSON配列形式） |
 
