@@ -57,8 +57,8 @@ GdoMail を利用するには、メール配信サービスの準備と、中継
 2. エディタに最初から入っているコードをすべて消し、以下の **GASサンプルコード** を貼り付けて保存します。
 
 
-#### GAS サンプルコード（Mailtrap 対応）
-##### Sample-GdoMail-Mailtrap.gs
+#### GAS サンプルコード（Resend 対応）
+##### Sample-GdoMail-Resend.gs
 ```javascript
 /**
  * 【初回セットアップ用】
