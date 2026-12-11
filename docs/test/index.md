@@ -1,12 +1,12 @@
-# バックエンド連携仕様書（JSON プロトコル）
+# GdoMail 公式ドキュメント
 
-**GdoMail** は、ユーザーが指定した任意のエンドポイント URL に対して **HTTP POST リクエスト（JSON 形式）** を送信するオープンな連携仕様を採用しています。
+**GdoMail** は、普段お使いの Gmail 画面から、独自ドメインのメールアドレスを差出人（From）に指定して直接メールを送信できる Chrome 拡張機能です。
 
-標準の Google Apps Script（GAS）だけでなく、本仕様に準拠した JSON レスポンスを返す仕組みを実装すれば、**Cloudflare Workers** や任意のサーバーレス環境・独自サーバーでもバックエンドとして動作させることができます。
+ユーザー自身が管理する Google Apps Script（GAS）や Cloudflare Workers などのバックエンドを経由し、外部メール配信API（Resend 等）と連携して動作します。
 
-* [← トップページ（導入手順・GASサンプルコード）へ戻る](./index.html)
-* [プライバシーポリシー](./privacy.html)
-* [サポート・お問い合わせ](./support.html)
+* **[バックエンド連携仕様書（JSONプロトコル）](./spec.html)** — 独自バックエンドを構築する方向けの技術仕様
+* **[プライバシーポリシー](./privacy.html)** — データの取り扱いとセキュリティについて
+* **[サポート・お問い合わせ](./support.html)** — 不具合報告・ご質問・よくある確認事項
 
 <br>
 
@@ -16,163 +16,99 @@
 > Cloudflare Workers 等の他環境への対応は今後のアップデートで予定しています。
 <br>
 
----
-
-## 1. 通信の基本仕様
-
-* **メソッド**: `POST`
-* **リクエストヘッダー**: `Content-Type: application/json`
-* **レスポンス形式**: `application/json`（HTTP ステータスコード `200` で JSON を返却）
-* **認証方式**: リクエストボディ内の `authTokenHash`（パスワードの SHA-256 16進数ハッシュ値）または `authToken`（平文パスワード）による照合
+### 動作確認済メール配信サービス
+* Resend：https://resend.com
+* Mailtrap：https://mailtrap.io
+* Brevo：https://www.brevo.com
+* Mailgun：https://www.mailgun.com
+* Mailjet：https://www.mailjet.com
 
 ---
 
-## 2. アクション一覧（リクエストとレスポンス）
+## 主な特徴
 
-GdoMail から送信される POST リクエストは、JSON 内の `action` フィールドによって以下の **3種類** に分かれます。
-
-### ① 設定値の取得（`action: "getConfig"`）
-拡張機能の設定画面や Gmail 画面の初期化時に、添付ファイルサイズの上限値を取得するために送信されます。
-
-#### リクエスト JSON 例
-```json
-{
-  "action": "getConfig",
-  "authTokenHash": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"
-}
-```
-
-#### レスポンス JSON（成功時）
-```json
-{
-  "success": true,
-  "maxAttachmentMb": 10
-}
-```
+* **Gmailの操作感そのまま**: Gmailの新規作成・返信画面に「独自ドメイン送信」の専用パネルを自動で追加します。
+* **HTMLメール・添付ファイル対応**: Gmail上で作成した装飾テキスト（HTML）や複数ファイルの添付をそのまま送信できます。
+* **高いプライバシーと透明性**: 開発者側のサーバーを一切経由しません。通信はすべてユーザー自身が構築したバックエンドURLとの間でのみ行われます。
+* **送信済みトレイへの自動保存**: 送信したメールは、ご自身のGmail「送信済み」フォルダにも自動で記録されます。
 
 ---
 
-### ② 差出人リストの取得（`action: "getSenders"`）
-バックエンド側に登録されている差出人（From）アドレス一覧と設定値を取得するために送信されます。
+## 導入手順（全3ステップ）
 
-#### リクエスト JSON 例
-```json
-{
-  "action": "getSenders",
-  "authTokenHash": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"
-}
-```
+GdoMail を利用するには、メール配信サービスの準備と、中継役となるバックエンドの設置が必要です。
+<br><br>
+ここでは下記２つのサービス（無料）を利用する方法を説明しています。
+<br>
+<mark>※ 他の方法でシステムを独自に構築することも可能です。</mark>
 
-#### レスポンス JSON（成功時）
-```json
-{
-  "success": true,
-  "senders": [
-    {
-      "email": "info@example.com",
-      "name": "サポート窓口"
-    },
-    {
-      "email": "sales@example.com",
-      "name": "営業担当"
-    }
-  ],
-  "maxAttachmentMb": 10
-}
-```
+* メール配信サービスは、 Resend
+* バックエンドサービスは、Google Apps Script（GAS）
+
+### ステップ 1：Resend の準備
+1. [Resend](https://resend.com) にアカウント登録・ログインします。
+2. ドメイン認証（DNS設定）と API Key（re_ から始まる文字列）を発行します。
 
 ---
 
-### ③ メールの送信（`action` 省略または未指定）
-Gmail 画面から「独自ドメイン送信」を実行した際に送信されます。件名・本文・宛先・Base64エンコードされた添付ファイルが含まれます。
+### ステップ 2：Google Apps Script（GAS）の設置
 
-#### リクエスト JSON 例
-```json
-{
-  "authTokenHash": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
-  "senderEmail": "info@example.com",
-  "senderName": "サポート窓口",
-  "to": ["recipient@example.net"],
-  "cc": ["cc@example.net"],
-  "bcc": [],
-  "subject": "お問い合わせありがとうございます",
-  "isPlainText": false,
-  "htmlContent": "<p>いつもお世話になっております。</p>",
-  "textContent": "いつもお世話になっております。",
-  "attachments": [
-    {
-      "name": "document.pdf",
-      "type": "application/pdf",
-      "base64": "JVBERi0xLjQKJ..."
-    }
-  ]
-}
+1. [Google Apps Script](https://script.google.com/home) を開き、「新しいプロジェクト」を作成します。
+2. エディタに最初から入っているコードをすべて消し、以下の **GASサンプルコード** を貼り付けて保存します。
+
+
+#### GAS サンプルコード（Mailtrap 対応）
+##### Sample-GdoMail-Mailtrap.gs
+```javascript
+/**
+ * 【初回セットアップ用】
+ * デプロイ前にこの関数を1回だけ「実行」して、Googleアカウントの権限を許可してください。
+ */
+
 ```
 
-#### リクエスト各項目の説明
+#### スクリプト プロパティの設定
+APIトークンやパスワードをコード内に直接書かず安全に管理するため、GASの「プロジェクトの設定」から以下のプロパティを登録します。
 
-| キー名 | 型 | 説明 |
-| :--- | :--- | :--- |
-| `authTokenHash` | `string` | 設定された認証パスワードを SHA-256 でハッシュ化した小文字16進文字列 |
-| `senderEmail` | `string` | 差出人（From）のメールアドレス |
-| `senderName` | `string` | 差出人（From）の表示名 |
-| `to` | `string[]` | 宛先（To）メールアドレスの配列 |
-| `cc` | `string[]` | CC メールアドレスの配列（任意） |
-| `bcc` | `string[]` | BCC メールアドレスの配列（任意） |
-| `subject` | `string` | メールの件名 |
-| `isPlainText` | `boolean` | プレーンテキストモードの場合は `true`、HTMLモードの場合は `false` |
-| `htmlContent` | `string` | HTML形式のメール本文 |
-| `textContent` | `string` | プレーンテキスト形式のメール本文 |
-| `attachments` | `object[]` | 添付ファイル情報の配列（ファイル名 `name`、MIMEタイプ `type`、Base64文字列 `base64`） |
+1. GASエディタ左側の歯車アイコン **「プロジェクトの設定」** をクリックします。
+2. 画面一番下の **「スクリプト プロパティ」＞「スクリプト プロパティを追加」** から、以下の項目を設定して保存します。
 
-#### レスポンス JSON（成功時）
-```json
-{
-  "success": true
-  ,"savedToSent": true（または false）
-}
-```
+| プロパティ名 | 必須/任意 | 設定する値（例） | 説明 |
+| :--- | :--- | :--- | :--- |
+| `AUTH_TOKEN` | **必須** | `my-secret-password-123` | Chrome拡張機能側と一致させる任意の認証パスワード |
+| `API_URL` | 任意 | `https://api.resend.com/emails` | 未設定時 |
+| `API_KEY` | **必須** | `a1b2c3d4e5f6...` | Mailtrap で発行した API Token |
+| `SENDERS` | **必須** | `[{"email":"info@example.com","name":"表示名"}]` | 先頭1件のみ有効<br>拡張機能側へ自動取得させる差出人リスト（JSON配列形式） |
+
+#### GAS の有効化とデプロイ手順
+1. 画面右上の **「デプロイ」＞「新しいデプロイ」** をクリックします。
+2. 種類の選択（歯車アイコン）から **「ウェブアプリ」** を選び、以下のように設定します。
+   * **次のユーザーとして実行**: 自分
+   * **アクセスできるユーザー**: 全員
+5. 「デプロイ」をクリックし、アクセス承認画面が出たらご自身のGoogleアカウントで許可します。
+6. 発行された **「ウェブアプリ URL」** をコピーします。
 
 ---
 
-## 3. 添付ファイルのサイズ制限仕様
+### ステップ 3：Chrome 拡張機能「GdoMail」の設定
 
-GdoMail は、バックエンドやメール配信 API の制限超過を防ぐため、**拡張機能（フロントエンド）側とバックエンド側の双方で添付ファイル合計サイズの検証**を行います。
-
-* **デフォルト上限値**: `10 MB`（バックエンドの `MAX_ATTACHMENT_MB` 設定により変更可能）
-* **サイズ算出基準**: Base64 エンコード前の元データ（バイナリ）の合計バイト数で判定します。
-  * バックエンド側で Base64 文字列から検証する場合は、パディング（`=` / `==`）を除いた元のバイト数 `Math.floor((base64.length * 3) / 4) - padding` を用いて計算します。
-* **上限超過時の挙動**:
-  1. **拡張機能側**: `getConfig` または `getSenders` で取得した `maxAttachmentMb` を超えるファイルが選択された場合、送信リクエストを行わず画面上に警告を表示します。
-  2. **バックエンド側**: 万一上限を超えるリクエストを受信した場合はメール配信を実行せず、以下のエラー JSON を返却します。
-
-```json
-{
-  "error": "添付ファイルの合計サイズが上限（10MB）を超えています。（現在: 12.34MB）"
-}
-```
-
-## 4. エラー時のレスポンス仕様
-
-認証失敗、サイズ上限超過、外部配信APIエラーなどが発生した場合は、以下の形式で `error` キーにエラーメッセージを含めて返却します。GdoMail 画面上にこのメッセージが表示されます。
-
-```json
-{
-  "error": "Unauthorized"
-}
-```
+1. Chrome ウェブストアから **GdoMail** をインストールします。
+2. Chrome ツールバーの拡張機能アイコンから GdoMail の **「オプション（設定画面）」** を開きます。
+3. 以下の項目を入力して保存します。
+   * **GAS ウェブアプリ URL**: ステップ2で発行した URL
+   * **認証パスワード**: スクリプトプロパティに設定した `AUTH_TOKEN` と同じ文字列
+   * **差出人（From）リスト**: 送信に使う独自ドメインのメールアドレスと表示名
+4. Gmail を開き、「作成」ボタンを押すと表示される GdoMail パネルから送信をお試しください。
 
 ---
 
-## 5. Cloudflare Workers 等での独自実装について
-
-Google Apps Script 以外の環境（Cloudflare Workers、AWS Lambda、独自サーバーなど）でバックエンドを構築する場合は、以下の要件を満たすように実装してください。
-
-1. **POST リクエストの受信**: `Content-Type: application/json` のボディをパースし、`authTokenHash` を環境変数のパスワードハッシュと照合する。
-2. **`getConfig` / `getSenders` への応答**: `data.action` に応じて、上記の JSON フォーマット（`success: true` 等）を返す。
-3. **メール配信 API への転送**: `action` が指定されていない場合は、受け取った `senderEmail`・`to`・`subject`・`htmlContent`（または `textContent`）・`attachments` を、お好みのメール配信サービス（Mailtrap、Resend、Brevo、SendGrid 等）の API 仕様に変換して送信し、`{ "success": true }` を返す。
-4. **CORS ヘッダーの付与（ブラウザ直接通信時）**: 必要に応じて `Access-Control-Allow-Origin: *` および `OPTIONS` プリフライトリクエストへの応答を設定する。
+<mark>本サンプルはプレーンテキスト・送信済み保存なしの最小構成です。</mark><br>
+HTMLメール・添付ファイル・Gmail送信済みフォルダへの自動保存が必要な場合は、連携スクリプト『GdoMailer』をご利用ください。
 
 ---
 
-* [← トップページ（導入手順・GASサンプルコード）へ戻る](./index.html)
+## サポート・お問い合わせ
+
+不具合の報告やご質問、よくある確認事項については、以下の専用ページをご確認ください。
+
+* **[サポート・お問い合わせページはこちら](./support.html)**
