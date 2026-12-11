@@ -76,9 +76,9 @@ APIトークンやパスワードをコード内に直接書かず安全に管�
 | プロパティ名 | 必須/任意 | 設定する値（例） | 説明 |
 | :--- | :--- | :--- | :--- |
 | `AUTH_TOKEN` | **必須** | `my-secret-password-123` | Chrome拡張機能側と一致させる任意の認証パスワード |
-| `API_URL` | 任意 | ・未設定時は `https://api.resend.com/emails` |  |
+| `API_URL` | 任意 | `https://api.resend.com/emails` | 未設定時 |
 | `API_KEY` | **必須** | `a1b2c3d4e5f6...` | Mailtrap で発行した API Token |
-| `SENDERS` | **必須・先頭1件のみ有効** | `[{"email":"info@example.com","name":"表示名"}]` | 拡張機能側へ自動取得させる差出人リスト（JSON配列形式） |
+| `SENDERS` | **必須** | `[{"email":"info@example.com","name":"表示名"}]` | 先頭1件のみ有効<br>拡張機能側へ自動取得させる差出人リスト（JSON配列形式） |
 
 #### GAS の有効化とデプロイ手順
 1. 画面右上の **「デプロイ」＞「新しいデプロイ」** をクリックします。
