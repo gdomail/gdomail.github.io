@@ -128,7 +128,8 @@ Gmail 画面から「独自ドメイン送信」を実行した際に送信さ�
 #### レスポンス JSON（成功時）
 ```json
 {
-  "success": true
+  "success": true,
+  "savedToSent": true（または false）
 }
 ```
 
