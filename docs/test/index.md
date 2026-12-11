@@ -59,7 +59,7 @@ GdoMail を利用するには、メール配信サービスの準備と、中継
 
 #### GAS サンプルコード（Resend 対応）
 ##### Sample-GdoMail-Resend.gs
-* **[サンプルコード](./sample.html)**
+* **[GAS サンプルコード](./sample.html)**
 
 
 #### スクリプト プロパティの設定
