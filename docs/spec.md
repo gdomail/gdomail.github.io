@@ -4,7 +4,7 @@
 
 標準の Google Apps Script（GAS）だけでなく、本仕様に準拠した JSON レスポンスを返す仕組みを実装すれば、**Cloudflare Workers** や任意のサーバーレス環境・独自サーバーでもバックエンドとして動作させることができます。
 
-* [← トップページ（導入手順・GASサンプルコード）へ戻る](./index.html)
+* [← トップページ（導入手順）へ戻る](./index.html)
 * [プライバシーポリシー](./privacy.html)
 * [サポート・お問い合わせ](./support.html)
 
@@ -178,4 +178,4 @@ Google Apps Script 以外の環境（Cloudflare Workers、AWS Lambda、独自サ
 
 ---
 
-* [← トップページ（導入手順・GASサンプルコード）へ戻る](./index.html)
+* [← トップページ（導入手順）へ戻る](./index.html)
