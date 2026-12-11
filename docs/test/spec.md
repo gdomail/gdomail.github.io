@@ -173,7 +173,7 @@ Google Apps Script 以外の環境（Cloudflare Workers、AWS Lambda、独自サ
 
 1. **POST リクエストの受信**: `Content-Type: application/json` のボディをパースし、`authTokenHash` を環境変数のパスワードハッシュと照合する。
 2. **`getConfig` / `getSenders` への応答**: `data.action` に応じて、上記の JSON フォーマット（`success: true` 等）を返す。
-3. **メール配信 API への転送**: `action` が指定されていない場合は、受け取った `senderEmail`・`to`・`subject`・`htmlContent`（または `textContent`）・`attachments` を、お好みのメール配信サービス（Mailtrap、Resend、Brevo、SendGrid 等）の API 仕様に変換して送信し、`{ "success": true }` を返す。
+3. **メール配信 API への転送**: `action` が指定されていない場合は、受け取った `senderEmail`・`to`・`subject`・`htmlContent`（または `textContent`）・`attachments` を、お好みのメール配信サービス（Resend、Mailtrap、Brevo、Mailgun、Mailjet 等）の API 仕様に変換して送信し、`{ "success": true }` を返す。
 4. **CORS ヘッダーの付与（ブラウザ直接通信時）**: 必要に応じて `Access-Control-Allow-Origin: *` および `OPTIONS` プリフライトリクエストへの応答を設定する。
 
 ---
